@@ -1,0 +1,14 @@
+{
+  "name": "NIRVANA — Il tuo percorso",
+  "short_name": "NIRVANA",
+  "description": "Monitora vizi, virtù e progressi quotidiani.",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#090d0b",
+  "theme_color": "#090d0b",
+  "icons": [
+    { "src": "./nirvana-icon.svg", "sizes": "any", "type": "image/svg+xml", "purpose": "any maskable" },
+    { "src": "./apple-touch-icon.png", "sizes": "180x180", "type": "image/png", "purpose": "any" }
+  ]
+}
