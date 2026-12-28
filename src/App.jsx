@@ -68,6 +68,7 @@ function App() {
   const [newHabit, setNewHabit] = useState({ name: "", type: "vice", points: 5 });
   const [showQuickHabitForm, setShowQuickHabitForm] = useState(false);
   const [quickHabit, setQuickHabit] = useState({ name: "", type: "vice" });
+  const [editingHabit, setEditingHabit] = useState(null);
   const [editingEvent, setEditingEvent] = useState(null);
   const fileRef = useRef(null);
 
@@ -135,6 +136,15 @@ function App() {
   const deleteHabit = (id) => {
     if (!window.confirm("Eliminare questa voce? Gli eventi storici resteranno salvati, ma non saranno più conteggiati nei grafici.")) return;
     setData(prev => ({ ...prev, habits: prev.habits.filter(h => h.id !== id) }));
+  };
+  const saveHabitName = () => {
+    const name = editingHabit?.name.trim();
+    if (!editingHabit || !name) return;
+    setData(prev => ({
+      ...prev,
+      habits: prev.habits.map(h => h.id === editingHabit.id ? { ...h, name } : h)
+    }));
+    setEditingHabit(null);
   };
   const exportData = () => {
     const blob = new Blob([JSON.stringify({ ...data, exportedAt: new Date().toISOString() }, null, 2)], { type: "application/json" });
@@ -262,7 +272,13 @@ function App() {
         <div className="page-heading"><div className="eyebrow">IL TUO VOCABOLARIO</div><h1>Vizi e <em>virtù.</em></h1><p>Personalizza le voci che vuoi monitorare. Puoi aggiungerne o rimuoverne quando vuoi.</p></div>
         <div className="habit-columns">
           {["vice","virtue"].map(type=><Card className="habit-card" key={type}><div className="habit-card-title"><div><div className="eyebrow">{type==="vice"?"DA LASCIARE ANDARE":"DA COLTIVARE"}</div><h3>{type==="vice"?"I miei vizi":"Le mie virtù"}</h3></div><span className={`type-count ${type}`}>{data.habits.filter(h=>h.type===type).length}</span></div>
-            {data.habits.filter(h=>h.type===type).map(h=><div className="habit-row" key={h.id}><div className={`habit-symbol ${type}`}>{type==="vice"?<ArrowDownRight size={17}/>:<ArrowUpRight size={17}/>}</div><div className="habit-name"><strong>{h.name}</strong><span>{h.points} punti di peso</span></div><button className="icon-btn" onClick={()=>deleteHabit(h.id)} title={`Elimina ${h.name}`}><Trash2 size={16}/></button></div>)}
+            {data.habits.filter(h=>h.type===type).map(h=><div className="habit-row" key={h.id}><div className={`habit-symbol ${type}`}>{type==="vice"?<ArrowDownRight size={17}/>:<ArrowUpRight size={17}/>}</div>
+              {editingHabit?.id === h.id
+                ? <div className="habit-edit"><input autoFocus value={editingHabit.name} onChange={e=>setEditingHabit(p=>({...p,name:e.target.value}))} onKeyDown={e=>{if(e.key==="Enter") saveHabitName(); if(e.key==="Escape") setEditingHabit(null);}} maxLength={35}/><button className="icon-btn" onClick={saveHabitName} title="Salva nome"><Check size={16}/></button></div>
+                : <div className="habit-name"><strong>{h.name}</strong><span>{h.points} punti di peso</span></div>}
+              {editingHabit?.id !== h.id && <button className="icon-btn" onClick={()=>setEditingHabit({ id:h.id, name:h.name })} title={`Modifica ${h.name}`}><Pencil size={16}/></button>}
+              <button className="icon-btn" onClick={()=>deleteHabit(h.id)} title={`Elimina ${h.name}`}><Trash2 size={16}/></button>
+            </div>)}
           </Card>)}
         </div>
         <Card className="add-habit-card"><div className="add-habit-heading"><div className="metric-icon gold"><Plus size={18}/></div><div><h3>Aggiungi una nuova voce</h3><p>Definisci un'abitudine che vuoi monitorare.</p></div></div>
