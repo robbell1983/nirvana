@@ -1,5 +1,5 @@
-const CACHE = "nirvana-cache-v1";
-const CORE = ["./", "./manifest.webmanifest", "./nirvana-icon.svg"];
+const CACHE = "nirvana-cache-v2";
+const CORE = ["./", "./manifest.webmanifest", "./nirvana-icon.svg", "./apple-touch-icon.png"];
 self.addEventListener("install", event => {
   event.waitUntil(caches.open(CACHE).then(cache => cache.addAll(CORE)));
   self.skipWaiting();
@@ -10,8 +10,8 @@ self.addEventListener("activate", event => {
 });
 self.addEventListener("fetch", event => {
   if (event.request.method !== "GET" || new URL(event.request.url).origin !== self.location.origin) return;
-  event.respondWith(caches.match(event.request).then(cached => cached || fetch(event.request).then(response => {
+  event.respondWith(fetch(event.request).then(response => {
     if (response.ok) caches.open(CACHE).then(cache => cache.put(event.request, response.clone()));
     return response;
-  }).catch(() => caches.match("./"))));
+  }).catch(() => caches.match(event.request).then(cached => cached || caches.match("./"))));
 });
