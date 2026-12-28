@@ -66,6 +66,8 @@ function App() {
   const [periodDate, setPeriodDate] = useState(todayISO().slice(0,7));
   const [showHabitForm, setShowHabitForm] = useState(false);
   const [newHabit, setNewHabit] = useState({ name: "", type: "vice", points: 5 });
+  const [showQuickHabitForm, setShowQuickHabitForm] = useState(false);
+  const [quickHabit, setQuickHabit] = useState({ name: "", type: "vice" });
   const [editingEvent, setEditingEvent] = useState(null);
   const fileRef = useRef(null);
 
@@ -101,12 +103,34 @@ function App() {
     setEventTime(`${dateKey(now)}T${String(now.getHours()).padStart(2,"0")}:${String(now.getMinutes()).padStart(2,"0")}`);
   };
   const deleteEvent = (id) => setData(prev => ({ ...prev, events: prev.events.filter(e => e.id !== id) }));
+  const createHabit = ({ name, type, points = 5 }) => {
+    const id = crypto.randomUUID();
+    setData(prev => ({
+      ...prev,
+      habits: [...prev.habits, {
+        id,
+        name,
+        type,
+        points: clamp(Number(points) || 5, 1, 100),
+        icon: type === "vice" ? "clock" : "heart"
+      }]
+    }));
+    return id;
+  };
   const addHabit = (e) => {
     e.preventDefault();
     const name = newHabit.name.trim();
     if (!name) return;
-    setData(prev => ({ ...prev, habits: [...prev.habits, { id: crypto.randomUUID(), name, type: newHabit.type, points: clamp(Number(newHabit.points)||5, 1, 100), icon: newHabit.type === "vice" ? "clock" : "heart" }] }));
+    createHabit({ name, type: newHabit.type, points: newHabit.points });
     setNewHabit({ name: "", type: "vice", points: 5 }); setShowHabitForm(false);
+  };
+  const addQuickHabit = () => {
+    const name = quickHabit.name.trim();
+    if (!name) return;
+    const id = createHabit({ name, type: quickHabit.type });
+    setSelectedHabit(id);
+    setQuickHabit({ name: "", type: "vice" });
+    setShowQuickHabitForm(false);
   };
   const deleteHabit = (id) => {
     if (!window.confirm("Eliminare questa voce? Gli eventi storici resteranno salvati, ma non saranno più conteggiati nei grafici.")) return;
@@ -194,9 +218,18 @@ function App() {
         <div className="section-row"><SectionTitle eyebrow="TRACCIA IL MOMENTO" title="Registra un evento"/></div>
         <Card className="log-card">
           <form onSubmit={addEvent} className="event-form">
-            <label>Che cosa è successo?<select value={selectedHabit} onChange={e=>setSelectedHabit(e.target.value)} required><option value="">Seleziona vizio o virtù…</option><optgroup label="Vizi">{data.habits.filter(h=>h.type==="vice").map(h=><option key={h.id} value={h.id}>{h.name}</option>)}</optgroup><optgroup label="Virtù">{data.habits.filter(h=>h.type==="virtue").map(h=><option key={h.id} value={h.id}>{h.name}</option>)}</optgroup></select></label>
+            <label>Che cosa è successo?<select value={selectedHabit} onChange={e=>{
+              const value = e.target.value;
+              setSelectedHabit(value);
+              setShowQuickHabitForm(value === "__new__");
+            }} required><option value="">Seleziona vizio o virtù…</option><optgroup label="Vizi">{data.habits.filter(h=>h.type==="vice").map(h=><option key={h.id} value={h.id}>{h.name}</option>)}</optgroup><optgroup label="Virtù">{data.habits.filter(h=>h.type==="virtue").map(h=><option key={h.id} value={h.id}>{h.name}</option>)}</optgroup><option value="__new__">+ Crea una nuova voce…</option></select></label>
             <label>Data e ora<input type="datetime-local" value={eventTime} onChange={e=>setEventTime(e.target.value)} required/></label>
             <button className="primary-btn" type="submit"><Plus size={18}/> Registra</button>
+            {showQuickHabitForm && <div className="quick-habit-form">
+              <label>Nome della nuova voce<input autoFocus value={quickHabit.name} onChange={e=>setQuickHabit(p=>({...p,name:e.target.value}))} placeholder="Es. Camminata" maxLength={35}/></label>
+              <label>Tipo<select value={quickHabit.type} onChange={e=>setQuickHabit(p=>({...p,type:e.target.value}))}><option value="vice">Vizio</option><option value="virtue">Virtù</option></select></label>
+              <button className="secondary-btn" type="button" onClick={addQuickHabit}><Plus size={16}/> Crea voce</button>
+            </div>}
           </form>
           <div className="form-hint"><Clock3 size={14}/> L'orario viene impostato automaticamente, ma puoi modificarlo.</div>
         </Card>

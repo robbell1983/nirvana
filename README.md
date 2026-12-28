@@ -7,6 +7,7 @@ Web app installabile (PWA) per registrare ogni singolo evento, osservare i propr
 - Dashboard giornaliera con punteggio, conteggio di vizi e virtù e stato NIRVANA.
 - Registrazione di ogni evento con data e ora, modificabili.
 - Voci iniziali di vizi e virtù, con possibilità di aggiungerne e rimuoverne.
+- Creazione rapida di una nuova voce direttamente dalla schermata **Registra un evento**.
 - Analisi mensile e annuale con grafico vizi/virtù.
 - Distribuzione oraria dei vizi per riconoscere i momenti più difficili.
 - Esportazione e importazione del backup JSON.
